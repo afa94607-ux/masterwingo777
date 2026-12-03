@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { getMasterToken, masterApiFetch, setMasterToken } from './lib/api';
+import { getSavedMasterLang, mt, saveMasterLang, type MasterLang } from './lib/i18n';
 import { MasterLogin, type MasterProfile } from './pages/MasterLogin';
 import { MasterDashboard } from './pages/MasterDashboard';
 
@@ -15,8 +16,14 @@ export default function App() {
   const [route, setRoute] = useState<MasterRoute>(() =>
     normalizeMasterRoute(window.location.pathname)
   );
+  const [lang, setLang] = useState<MasterLang>(() => getSavedMasterLang());
   const [master, setMaster] = useState<MasterProfile | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const handleChangeLang = useCallback((next: MasterLang) => {
+    setLang(next);
+    saveMasterLang(next);
+  }, []);
 
   const navigate = useCallback((next: MasterRoute) => {
     if (window.location.pathname !== next) {
@@ -68,7 +75,7 @@ export default function App() {
         <div className="w-11 h-11 rounded-2xl wingo-gradient flex items-center justify-center shadow-md">
           <ShieldCheck className="w-6 h-6 text-white" />
         </div>
-        <p className="text-xs font-semibold text-slate-500">Loading WinGo777 Master 1 Portal...</p>
+        <p className="text-xs font-semibold text-slate-500">{mt(lang, 'loadingPortal')}</p>
       </div>
     );
   }
@@ -76,6 +83,8 @@ export default function App() {
   if (!master) {
     return (
       <MasterLogin
+        lang={lang}
+        onChangeLang={handleChangeLang}
         onAuthenticated={(m) => {
           setMaster(m);
           navigate('/dashboard');
@@ -87,6 +96,8 @@ export default function App() {
   return (
     <MasterDashboard
       initialMaster={master}
+      lang={lang}
+      onChangeLang={handleChangeLang}
       onLoggedOut={() => {
         setMaster(null);
         navigate('/login');
